@@ -1,0 +1,38 @@
+# Project Configuration - Example
+
+# Training settings
+training:
+  seed: 678
+  batch_size: 5
+  gradient_accumulation: 1
+  max_grad_norm: 10
+  learning_rate: 0.00001
+  optimizer: Adam
+  scheduler: CosineLR
+  warm_up: 10
+  epochs: 100
+  patience: 10
+  loss_tolerance: 0.03
+
+# Data paths
+data:
+  train_path: "/path/to/train_data"
+  valid_path: "/path/to/valid_data"
+  test_path: "/path/to/test_data"
+
+# Output paths
+output:
+  checkpoint_dir: "./checkpoints"
+  log_dir: "./logs"
+  results_dir: "./results"
+
+# Model settings
+model:
+  num_workers: 4
+  fp16: true
+
+# Task type: "sequence" or "structure"
+task_type: "sequence"
+
+# Loss type: "mse", "mae", or "spearman"
+loss_type: "mse"
