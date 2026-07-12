@@ -4,8 +4,8 @@ Hybrid prediction system for protein stability prediction.
 Combines sequence and structure models with weighted fusion.
 
 Usage:
-    python predict_all.py --pdb_path protein.pdb --seq_path sequence.fasta \
-                         --mut_file mutations.txt --output_dir ./results_external
+    python predict.py --pdb_path protein.pdb --seq_path sequence.fasta \
+                         --mut_file mutations.txt --output_dir ./results_external --checkpoint_path checkpoints/
 """
 
 import os
@@ -235,37 +235,29 @@ class ProSSTInterface:
         import json
         import subprocess
 
-        # cmd = [
-        #     "conda",
-        #     "run",
-        #     "-n",
-        #     "venusrem",
-        #     "env",
-        #     "PYTHONPATH="+self.prosst_path+"/ProSST",
-        #     "python",
-        #     self.prosst_path +"/run_struct_seq.py",
-        #     "--pdb_dir",
-        #     pdb_path,
-        #     "--output_dir",
-        #     output_dir,
-        # ]
+        cmd = [
+            "conda",
+            "run",
+            "-n",
+            "venusrem",
+            "env",
+            "PYTHONPATH="+self.prosst_path+"/ProSST",
+            "python",
+            self.prosst_path +"/run_struct_seq.py",
+            "--pdb_dir",
+            pdb_path,
+            "--output_dir",
+            output_dir,
+        ]
 
-        # result = subprocess.run(
-        #     cmd,
-        #     capture_output=True,
-        #     text=True,
-        #     check=True,
-        # )
-        # stdout = result.stdout
-        # print(stdout)
-        # print(result.stderr)
+        result = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
 
-        # start = stdout.find("{")
-        # json_str = stdout[start:]
-
-        # sst_result = json.loads(json_str)
         sst_result = self.load_npy_files_to_dict_safe(output_dir)
-        # sst_result = {'./results_external/foldx/1A0N_A6K.pdb': [1233, 207, 1665, 1415, 2018, 1326, 138, 867, 1863, 1863, 576, 99, 1007, 1484, 244, 577, 1493, 886, 815, 307, 1863, 1863, 1085, 1497, 1858, 1415, 1747, 658, 339, 1493, 1544, 1923, 840, 1129, 1410, 1299, 307, 694, 1168, 694, 1493, 10, 139, 139, 1610, 545, 1574, 1148, 1321, 1853, 1299, 791, 776, 138, 791, 889, 1088, 1088], './results_external/foldx/1A0N_A6F.pdb': [1233, 207, 1665, 1415, 2018, 1326, 138, 867, 1863, 1863, 576, 99, 1007, 1484, 244, 577, 1493, 886, 815, 307, 1863, 1863, 1085, 1497, 1858, 1415, 1747, 658, 339, 1493, 1544, 1923, 840, 1129, 1410, 1299, 307, 694, 1168, 694, 1493, 10, 139, 139, 1610, 545, 1574, 1148, 1321, 1853, 1299, 791, 776, 138, 791, 889, 1088, 1088], './results_external/foldx/1A0N_L7A.pdb': [1233, 207, 1665, 1415, 2018, 1326, 138, 867, 1863, 1863, 576, 99, 1007, 1484, 244, 577, 1493, 886, 815, 307, 1863, 1863, 1085, 1497, 1858, 1415, 1747, 658, 339, 1493, 1544, 1923, 840, 1129, 1410, 1299, 307, 694, 1168, 694, 1493, 10, 139, 139, 1610, 545, 1574, 1148, 1321, 1853, 1299, 791, 776, 138, 791, 889, 1088, 1088], 'tmp_test/1A0N.pdb': [1233, 207, 1665, 1415, 2018, 1326, 138, 867, 1863, 1863, 576, 99, 1007, 1484, 244, 577, 1493, 886, 815, 307, 1863, 1863, 1085, 1497, 1858, 1415, 1747, 658, 339, 1493, 1544, 1923, 840, 1129, 1410, 1299, 307, 694, 1168, 694, 1493, 10, 139, 139, 1610, 545, 1574, 1148, 1321, 1853, 1299, 791, 776, 138, 791, 889, 1088, 1088]}
 
         # Run ProSST
         seq_d = self._pdb_dir_to_seq_list(pdb_path_list)
@@ -382,7 +374,6 @@ class ESMFoldInterface:
                 trunk_features['s_s'].append(outputs["s_s"].squeeze(0).detach().cpu())
                 trunk_features['s_z'].append(outputs["s_z"].squeeze(0).detach().cpu())
 
-        # Apply mutations if provided
         return trunk_features
 
 
@@ -794,7 +785,7 @@ def predict_external_input(
 
     This function implements the complete workflow:
     1. PDB + mutations -> FoldX -> mutated structure
-    2. Mutated structure -> ProSS + Saprot -> structure features
+    2. Mutated structure -> ProSST + Saprot -> structure features
     3. Sequence + mutations -> mutated sequence
     4. Mutated sequence + mutations -> ESMFold trunk -> sequence features
     5. Combine sequence and structure features through respective models
@@ -844,20 +835,18 @@ def predict_external_input(
             mutated_sequence_list.append(mutated_sequence)
 
     # Apply mutations to sequence
-    # In practice, you would create the mutated sequence string
     print(f"Mutated sequence: {mutated_sequence_list}")
 
     # Step 3: FoldX for structure prediction with mutations
     print("\n[Step 3/6] FoldX: Predicting mutated structure...")
     # try:
-    # foldx = FoldxInterface()
-    # mutated_pdb_path = foldx.predict_structure_with_mutation(
-    #     pdb_path,
-    #     mutations,
-    #     output_dir=os.path.join(output_dir, "foldx")
-    # )
-    # print(f"Mutated PDB saved to: {mutated_pdb_path}")
-    mutated_pdb_path =['./results_external/foldx/P0C0S1_F80A.pdb', './results_external/foldx/P0C0S1_F80C.pdb', './results_external/foldx/P0C0S1_F80D.pdb', './results_external/foldx/P0C0S1_F80E.pdb', './results_external/foldx/P0C0S1_F80G.pdb', './results_external/foldx/P0C0S1_F80H.pdb', './results_external/foldx/P0C0S1_F80I.pdb', './results_external/foldx/P0C0S1_F80K.pdb', './results_external/foldx/P0C0S1_F80L.pdb', './results_external/foldx/P0C0S1_F80M.pdb', './results_external/foldx/P0C0S1_F80N.pdb', './results_external/foldx/P0C0S1_F80P.pdb', './results_external/foldx/P0C0S1_F80Q.pdb', './results_external/foldx/P0C0S1_F80R.pdb', './results_external/foldx/P0C0S1_F80S.pdb', './results_external/foldx/P0C0S1_F80T.pdb', './results_external/foldx/P0C0S1_F80V.pdb', './results_external/foldx/P0C0S1_F80W.pdb', './results_external/foldx/P0C0S1_F80Y.pdb', './results_external/foldx/P0C0S1_I77A.pdb', './results_external/foldx/P0C0S1_I77C.pdb', './results_external/foldx/P0C0S1_I77D.pdb', './results_external/foldx/P0C0S1_I77E.pdb', './results_external/foldx/P0C0S1_I77F.pdb', './results_external/foldx/P0C0S1_I77G.pdb', './results_external/foldx/P0C0S1_I77H.pdb', './results_external/foldx/P0C0S1_I77K.pdb', './results_external/foldx/P0C0S1_I77L.pdb', './results_external/foldx/P0C0S1_I77M.pdb', './results_external/foldx/P0C0S1_I77N.pdb', './results_external/foldx/P0C0S1_I77P.pdb', './results_external/foldx/P0C0S1_I77Q.pdb', './results_external/foldx/P0C0S1_I77R.pdb', './results_external/foldx/P0C0S1_I77S.pdb', './results_external/foldx/P0C0S1_I77T.pdb', './results_external/foldx/P0C0S1_I77V.pdb', './results_external/foldx/P0C0S1_I77W.pdb', './results_external/foldx/P0C0S1_I77Y.pdb', './results_external/foldx/P0C0S1_I78A.pdb', './results_external/foldx/P0C0S1_I78C.pdb', './results_external/foldx/P0C0S1_I78D.pdb', './results_external/foldx/P0C0S1_I78E.pdb', './results_external/foldx/P0C0S1_I78F.pdb', './results_external/foldx/P0C0S1_I78G.pdb', './results_external/foldx/P0C0S1_I78H.pdb', './results_external/foldx/P0C0S1_I78K.pdb', './results_external/foldx/P0C0S1_I78L.pdb', './results_external/foldx/P0C0S1_I78M.pdb', './results_external/foldx/P0C0S1_I78N.pdb', './results_external/foldx/P0C0S1_I78P.pdb', './results_external/foldx/P0C0S1_I78Q.pdb', './results_external/foldx/P0C0S1_I78R.pdb', './results_external/foldx/P0C0S1_I78S.pdb', './results_external/foldx/P0C0S1_I78T.pdb', './results_external/foldx/P0C0S1_I78V.pdb', './results_external/foldx/P0C0S1_I78W.pdb', './results_external/foldx/P0C0S1_I78Y.pdb', './results_external/foldx/P0C0S1_L72A.pdb', './results_external/foldx/P0C0S1_L72C.pdb', './results_external/foldx/P0C0S1_L72D.pdb', './results_external/foldx/P0C0S1_L72E.pdb', './results_external/foldx/P0C0S1_L72F.pdb', './results_external/foldx/P0C0S1_L72G.pdb', './results_external/foldx/P0C0S1_L72H.pdb', './results_external/foldx/P0C0S1_L72I.pdb', './results_external/foldx/P0C0S1_L72K.pdb', './results_external/foldx/P0C0S1_L72M.pdb', './results_external/foldx/P0C0S1_L72N.pdb', './results_external/foldx/P0C0S1_L72P.pdb', './results_external/foldx/P0C0S1_L72Q.pdb', './results_external/foldx/P0C0S1_L72R.pdb', './results_external/foldx/P0C0S1_L72S.pdb', './results_external/foldx/P0C0S1_L72T.pdb', './results_external/foldx/P0C0S1_L72V.pdb', './results_external/foldx/P0C0S1_L72W.pdb', './results_external/foldx/P0C0S1_L72Y.pdb']
+    foldx = FoldxInterface()
+    mutated_pdb_path = foldx.predict_structure_with_mutation(
+        pdb_path,
+        mutations,
+        output_dir=os.path.join(output_dir, "foldx")
+    )
+    print(f"Mutated PDB saved to: {mutated_pdb_path}")
     mutated_pdb_path.append(pdb_path)
 
     
