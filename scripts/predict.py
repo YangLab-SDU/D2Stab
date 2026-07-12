@@ -164,7 +164,7 @@ class ProSSTInterface:
                     for residue in chain:
                         if residue.id[0] == " ":
                             seq.append(seq1(residue.resname))
-                break  # 只取第一个 model
+                break
 
             pdb_name = os.path.splitext(os.path.basename(pdb_path))[0]
             seq_dict[pdb_name] = "".join(seq)
@@ -206,9 +206,8 @@ class ProSSTInterface:
                 key = npy_file.stem
                 data = np.load(npy_file, allow_pickle=True)
                 
-                # 确保转换为列表
                 if isinstance(data, np.ndarray):
-                    if data.ndim == 0:  # 标量数组
+                    if data.ndim == 0:
                         result_dict[key] = data.item()
                     else:
                         result_dict[key] = data.tolist()
