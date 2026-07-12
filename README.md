@@ -10,14 +10,84 @@ A deep learning project for predicting protein stability from sequence and struc
 conda env create -f environment.yml
 ```
 
-## Configuration
 
+
+## Pretrained Models
+
+The pretrained weights for all models used in this project are available on Zenodo.
+
+Please download the **`tools`** directory from our Zenodo release and place it in the project root:
+
+```text
+Project/
+├── tools/
+│   ├── ESMFold/
+│   ├── FoldX/
+│   ├── ProSST/
+│   └── ...
+├── scripts/
+├── src/
+└── ...
+```
+
+You can download the pretrained weights from our Zenodo repository:
+
+**Zenodo:** `<Zenodo URL>`
+
+After downloading, no additional configuration is required as long as the `tools` directory is placed in the project root.
+## Usage
+
+
+### Prediction
+
+Run the unified prediction script:
+
+```bash
+python predict.py \
+    --pdb_path protein.pdb \
+    --seq_path sequence.fasta \
+    --mut_file mutations.txt \
+    --output_dir ./results_external \
+    --checkpoint_path checkpoints/
+```
+The input arguments are described below:
+- `--pdb_path`: Wild-type protein structure in PDB format.
+- `--seq_path`: Wild-type protein sequence in FASTA format matching the PDB structure.
+- `--mut_file`: Mutation file with one mutation per line (e.g., `A25V`, `G103D`).
+- `--output_dir`: Output directory for prediction results.
+
+#### Mutation File Format
+
+The mutation file should contain one mutation per line. For example:
+
+```text
+A25V
+G103D
+L156P
+R210K
+```
+
+Each mutation follows the format:
+
+```text
+<Wild-type amino acid><Residue index><Mutant amino acid>
+```
+For example, `A25V` indicates that alanine (A) at residue 25 is mutated to valine (V).
+An example input is provided in the `tmp_test` directory for quick testing and reference.
+### Training
+
+To train DePLM on a custom dataset:
+
+1. Prepare your mutation dataset and generate the required sequence/structure features following the data preparation pipeline.
+2. Use `src/data/datasets.py` to convert the extracted features into an LMDB dataset.
+3. Update the dataset path and training hyperparameters in the configuration file.
+4. Launch training with the corresponding task type:
 Edit `config.yaml` to set your data paths and training parameters:
 
 ```yaml
 training:
   seed: 678
-  batch_size: 32
+  batch_size: 1
   epochs: 100
   learning_rate: 0.00001
 
@@ -29,29 +99,20 @@ data:
 task_type: "sequence"  # or "structure"
 ```
 
-## Usage
-
-### Training
-
-Run the unified training script:
-
 ```bash
-# Train sequence model
-python scripts/train.py --task_type sequence
+# Sequence model
+python scripts/train.py --task_type sequence --config config.yaml
 
-# Train structure model
-python scripts/train.py --task_type structure
+# Structure model
+python scripts/train.py --task_type structure --config config.yaml
 ```
 
-### Prediction
-
-Run the unified prediction script:
-
-```bash
-python predict_all.py --pdb_path protein.pdb --seq_path sequence.fasta --mut_file mutations.txt --output_dir ./results_external
-
-```
+The training script will automatically load the LMDB dataset specified in the configuration file.
 
 ## Citation
 
 If you use this code, please cite the original paper.
+
+## Acknowledgements
+
+Parts of this codebase were adapted from or inspired by several excellent open-source projects and previous research works. We sincerely thank the authors for making their code publicly available, which greatly facilitated the implementation of this project.

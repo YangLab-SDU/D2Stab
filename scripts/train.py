@@ -32,7 +32,7 @@ from src.common.utils import (
     make_scheduler,
 )
 from src.common.early_stopping import LossPCC_EarlyStopping_predsave
-from src.utils.trainer import Trainer, create_dataloader
+from src.utils.trainer import Trainer
 
 
 def load_config(config_path):

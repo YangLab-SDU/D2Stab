@@ -83,24 +83,6 @@ class DynamicConvFusion_pad(nn.Module):
         y = self.post(y)
 
         return y
-    
-# class StructureModel(nn.Module):
-#     """
-#     Base class for structure prediction models.
-#     """
-
-#     def __init__(self):
-#         super().__init__()
-
-#     def forward(self, batch):
-#         """
-#         Args:
-#             batch: dict with relevant features
-
-#         Returns:
-#             predictions: tensor of predicted stability changes
-#         """
-#         raise NotImplementedError
 
 class Conv1DEncoder(nn.Module):
     def __init__(self, in_dim, out_dim=128, kernel_size=15, num_layers=1):

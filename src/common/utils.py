@@ -205,14 +205,11 @@ def spearman_corr(pred, true):
 
 
 def parse_to_protein_dict(y_true_dict, y_pred_dict):
-    """
-    将 mutation-level dict 转成 protein-level dict
-    """
+
     protein_true = {}
     protein_pred = {}
 
     for key in y_pred_dict:
-        # protein 名（取第一个字段）
         protein = key.split('_')[0]
 
         if protein not in protein_true:
@@ -342,9 +339,6 @@ def evaluate_from_mutation_dict(
         }
 
 
-# ========== Dataset Classes ==========
-
-
 class LMDBBIGDataset(torch.utils.data.Dataset):
     def __init__(self, lmdb_path, subdir=False):
         self.subdir = subdir
@@ -422,7 +416,6 @@ def collate_mutation_features_struct(batch):
         prosst_pad[i, :Li] = item["prosst"]
         prosst_mut_pad[i, :Li] = item["prosst_mut"]
 
-        # 有效位置设 False
         pad_mask[i, :Li] = False
 
         labels[i] = item["label"]

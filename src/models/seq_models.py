@@ -374,7 +374,6 @@ class NodePairPolaEncoder(nn.Module):
         pair_mask : [N, L, L] or None
 
         return_intermediate : bool
-            True -> 返回每一层的 (x, z)
         """
 
         if return_intermediate:
@@ -585,7 +584,6 @@ class NodePairEncoder(nn.Module):
         pair_mask : [N, L, L] or None
 
         return_intermediate : bool
-            True -> 返回每一层的 (x, z)
         """
 
         if return_intermediate:
@@ -682,9 +680,9 @@ class SequenceModel(nn.Module):
     def __init__(self, d_model=128, nhead=8, num_layers=3, pair_dim=32, is_ss=False):
         super().__init__()
 
-        self.d_model = d_model  # 模型的维度
-        self.nhead = nhead      # 注意力头的数量
-        self.is_ss = is_ss      # 是否为单序列标志
+        self.d_model = d_model
+        self.nhead = nhead
+        self.is_ss = is_ss
         self.geo_encoder = NodePairPolaEncoder(node_dim=d_model, n_head=nhead, pair_dim=pair_dim, n_layer=num_layers)
         # Input embedding layers
         if self.is_ss:
@@ -745,9 +743,9 @@ class SequenceModel_pola(nn.Module):
     def __init__(self, d_model=128, nhead=8, num_layers=3, pair_dim=32, is_ss=False):
         super().__init__()
 
-        self.d_model = d_model  # 模型的维度
-        self.nhead = nhead      # 注意力头的数量
-        self.is_ss = is_ss      # 是否为单序列标志
+        self.d_model = d_model
+        self.nhead = nhead
+        self.is_ss = is_ss
         self.geo_encoder = NodePairPolaEncoder(node_dim=d_model, n_head=nhead, pair_dim=pair_dim, n_layer=num_layers)
         # Input embedding layers
         if self.is_ss:

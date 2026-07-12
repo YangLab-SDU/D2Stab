@@ -73,9 +73,8 @@ class MASSLoss_init(nn.Module):
         return  loss
 
 class MASSLoss_init_nomem(torch.nn.Module):
-    def __init__(self, memory_size=64, reg_strength=0.01, reg="l2",lam_a=1, is_sp=True, lam_b=1,is_mse=True):
+    def __init__(self, reg_strength=0.01, reg="l2",lam_a=1, is_sp=True, lam_b=1,is_mse=True):
         super().__init__()
-        self.memory_size = memory_size
         self.lam_a = lam_a
         self.reg_strength = reg_strength
         self.reg = reg
@@ -83,14 +82,13 @@ class MASSLoss_init_nomem(torch.nn.Module):
         self.lam_b = lam_b
         self.is_mse = is_mse
 
-    def forward(self, pred, true, is_train=True):
+    def forward(self, pred, true):
 
         
         # pred, true: [BatchSize, 1]
         p = pred.view(-1)
         t = true.view(-1)
-        # 1. 拼接当前 batch 和记忆库中的样本
-        # 只有在计算梯度时才保留当前 batch 的计算图
+
         combined_pred = p.view(1, -1)
         combined_true = t.view(1, -1)
         
