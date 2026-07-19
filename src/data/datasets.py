@@ -39,7 +39,7 @@ AA_TO_IDX = {
 def is_float(s):
     return bool(re.fullmatch(r'[-+]?\d*\.?\d+(e[-+]?\d+)?', s.strip(), re.IGNORECASE))
 def dataload_struct():
-    mut_all = np.load(DATA_DIR / "cdna_ddg.npy", allow_pickle=True).item()
+    mut_all = np.load(DATA_DIR / "mega.npy", allow_pickle=True).item()
     train_idx = np.load(DATA_DIR / "train_idx.npy")
     val_idx = np.load(DATA_DIR / "val_idx.npy")
 
@@ -85,7 +85,7 @@ def dataload_struct():
         }
 
 def dataload_seq(split="train"):
-    mut_all = np.load(DATA_DIR / "clean_cdna_ddg.npy", allow_pickle=True).item()
+    mut_all = np.load(DATA_DIR / "mega.npy", allow_pickle=True).item()
     train_idx = set(np.load(DATA_DIR / "train_idx.npy"))
     val_idx = set(np.load(DATA_DIR / "val_idx.npy"))
 
