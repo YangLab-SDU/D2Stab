@@ -238,7 +238,7 @@ class ProSSTInterface:
             "conda",
             "run",
             "-n",
-            "venusrem",
+            "prosstv",
             "env",
             "PYTHONPATH="+self.prosst_path+"/ProSST",
             "python",

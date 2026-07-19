@@ -9,9 +9,13 @@ A deep learning project for predicting protein stability from sequence and struc
 ```bash
 conda env create -f environment.yml
 ```
+### ProSST Dependency
 
+This model relies on ProSST for feature extraction. Therefore, an additional conda environment named `prosstv` should be created to run the ProSST model. Please follow the installation instructions provided in the official ProSST repository:
 
+https://github.com/ai4protein/ProSST
 
+After both environments (`D2Stab` and `prosstv`) have been successfully installed, activate the `D2Stab` environment to run the model. The `prosstv` environment will be automatically invoked when ProSST-based feature extraction is required.
 ## Pretrained Models
 
 The pretrained weights for all models used in this project are available on Zenodo.
