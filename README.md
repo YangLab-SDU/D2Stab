@@ -76,7 +76,7 @@ For example, `A25V` indicates that alanine (A) at residue 25 is mutated to valin
 An example input is provided in the `tmp_test` directory for quick testing and reference.
 ### Training
 
-To train DePLM on a custom dataset:
+To train D2Stab on a custom dataset:
 
 1. Prepare your mutation dataset and generate the required sequence/structure features following the data preparation pipeline.
 2. Use `src/data/datasets.py` to convert the extracted features into an LMDB dataset.
