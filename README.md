@@ -1,9 +1,5 @@
-# Protein Stability Prediction Project
-
-A deep learning project for predicting protein stability from sequence and structural features.
-
-
-
+# D2Stab
+Decoupled Dual-Branch Fusion for Robust Protein Stability Prediction via Independent Structure-Sequence Modeling
 ## Installation
 
 ```bash
