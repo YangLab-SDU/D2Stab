@@ -32,7 +32,7 @@ Project/
 
 You can download the pretrained weights from our Zenodo repository:
 
-**Zenodo:** `<Zenodo URL>`
+**Zenodo:** `https://doi.org/10.5281/zenodo.21439313`
 
 After downloading, no additional configuration is required as long as the `tools` directory is placed in the project root.
 ## Usage
