@@ -115,4 +115,11 @@ If you use this code, please cite the original paper.
 
 ## Acknowledgements
 
-Parts of this codebase were adapted from or inspired by several excellent open-source projects and previous research works. We sincerely thank the authors for making their code publicly available, which greatly facilitated the implementation of this project.
+Parts of this codebase were adapted from or inspired by the following open-source projects and their corresponding publications. We sincerely thank the original authors for making their code publicly available, which provided valuable references and greatly facilitated the development and implementation of our framework.
+- SPIRED-Fitness
+- Repository: https://github.com/Gonglab-THU/SPIRED-Fitness
+- Reference: Chen, Y., et al. "An end-to-end framework for the prediction of protein structure and fitness from single sequence." Nature Communications 15, 7400 (2024).
+- DVE-Stability
+- Repository: https://github.com/ZhiweiNiepku/DVE-stability
+- Reference: Nie, Z., et al. "Predicting protein stability changes upon mutations with dual-view ensemble learning from single sequence." Briefings in Bioinformatics 26(4), bbaf319 (2025).
+We gratefully acknowledge the contributions of these projects and encourage users to cite the corresponding original publications when using code derived from their implementations.
