@@ -220,7 +220,7 @@ def parse_to_protein_dict(y_true_dict, y_pred_dict):
         protein_pred[protein].append(float(y_pred_dict[key]))
 
     return protein_true, protein_pred
-def top_k_precision(y_true, y_pred, k, mode='max'):
+def top_k_recall(y_true, y_pred, k, mode='max'):
 
     if mode == 'max':
         sort_order_true = -y_true
@@ -235,7 +235,7 @@ def top_k_precision(y_true, y_pred, k, mode='max'):
     pred_rank = np.argsort(np.argsort(sort_order_pred)) + 1
 
     numerator = np.sum((pred_rank <= k) & (true_rank <= k))
-    denominator = np.sum(pred_rank <= k)
+    denominator = np.sum(true_rank <= k)
 
     if denominator == 0:
         return 0.0
@@ -296,8 +296,8 @@ def evaluate_from_mutation_dict(
         if n >= min_samples:
             tau = kendalltau(y_true, y_pred)[0]
 
-            p5 = top_k_precision(y_true, y_pred, 5, mode=mode)
-            p10 = top_k_precision(y_true, y_pred, 10, mode=mode)
+            p5 = top_k_recall(y_true, y_pred, 5, mode=mode)
+            p10 = top_k_recall(y_true, y_pred, 10, mode=mode)
 
             if not np.isnan(r):
                 pearsons.append(r)
